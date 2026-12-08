@@ -43,6 +43,10 @@
     var saveTimer = null;
     var saving = false;
     var booted = false;
+    var authPromise = null;
+    var pendingSave = false;
+    var saveAfterAuth = false;
+    var TOKEN_KEY = 'vss_write_token';
 
     function collect() {
         var out = {};
@@ -149,22 +153,86 @@
         el._t = setTimeout(function () { el.style.opacity = '0'; }, 2200);
     }
 
+    function isLoginOpen() {
+        var el = document.getElementById('auth-container');
+        return !!(el && !el.classList.contains('d-none'));
+    }
+
+    function writeToken() {
+        return localStorage.getItem(TOKEN_KEY) || '';
+    }
+
+    /* लॉगिनच्या एकाच credential submission मधून cloud-write token मिळवा. */
+    function authenticate(username, password) {
+        if (authPromise) return authPromise;
+        var u = String(username || '').trim().toLowerCase();
+        var p = String(password || '').trim();
+        if (!u || !p) return Promise.resolve(false);
+
+        authPromise = post({ code: code(), action: 'auth', username: u, password: p })
+            .then(function (out) {
+                if (!out || !out.ok || !out.token) return false;
+                localStorage.setItem(TOKEN_KEY, out.token);
+                if (pendingSave) saveAfterAuth = true;
+                if (saveAfterAuth) {
+                    setTimeout(function () {
+                        if (!isLoginOpen() && saveAfterAuth) save();
+                    }, 0);
+                }
+                return true;
+            })
+            .catch(function (err) {
+                console.warn('Cloud auth error:', err);
+                return false;
+            })
+            .then(function (result) {
+                authPromise = null;
+                return result;
+            });
+        return authPromise;
+    }
+
     /* ---------- जतन (debounced, silent background) ---------- */
     function save() {
         saveTimer = null;
-        if (saving) return;
-        saving = true;
+        if (isLoginOpen()) { pendingSave = true; return; }
+        if (authPromise) { saveAfterAuth = true; return; }
+        if (saving) { pendingSave = true; return; }
 
-        post({ code: code(), action: 'save', data: collect() }).then(function (out) {
+        var token = writeToken();
+        if (!token) {
+            pendingSave = true;
+            status('क्लाऊडवर जतनासाठी कृपया पुन्हा लॉगिन करा');
+            return;
+        }
+
+        saving = true;
+        pendingSave = false;
+        saveAfterAuth = false;
+        post({
+            code: code(), action: 'save', data: collect(),
+            token: token, base: remoteStamp
+        }).then(function (out) {
             saving = false;
             if (out && out.ok) {
                 remoteStamp = out.updated_at || remoteStamp;
-                // शांततेत जतन झाले (विना अडथळा)
+                if (pendingSave) save();
+            } else if (out && out.error === 'unauthorized') {
+                localStorage.removeItem(TOKEN_KEY);
+                pendingSave = true;
+                status('क्लाऊडवर जतनासाठी कृपया पुन्हा लॉगिन करा');
+            } else if (out && out.error === 'conflict') {
+                pendingSave = true;
+                status('दुसऱ्या डिव्हाइसवरून बदल आले आहेत — कृपया पान रिफ्रेश करा');
+                console.warn('Cloud state conflict; local changes kept on this device.');
             } else {
+                pendingSave = true;
+                status('क्लाऊडवर जतन झाले नाही — पुन्हा प्रयत्न होईल');
                 console.warn('Cloud state save skipped or unconfirmed:', out);
             }
         }).catch(function (err) {
             saving = false;
+            pendingSave = true;
             console.warn('Cloud state save error:', err);
         });
     }
@@ -188,7 +256,8 @@
 
     /* ---------- क्लाऊडवरील बदल (उदा. Telegram) ---------- */
     function refresh() {
-        if (saving || saveTimer) return Promise.resolve();
+        if (saving || saveTimer || authPromise || isLoginOpen()) return Promise.resolve();
+        if (pendingSave && writeToken()) { save(); return Promise.resolve(); }
         return post({ code: code(), action: 'load' }).then(function (out) {
             if (!out || !out.ok || !out.data) return;
             if (out.updated_at && out.updated_at === remoteStamp) return;
@@ -264,5 +333,5 @@
         .catch(function () { })
         .then(loadScripts, loadScripts);
 
-    window.vssCloud = { save: save, refresh: refresh };
+    window.vssCloud = { save: save, refresh: refresh, authenticate: authenticate };
 })();
