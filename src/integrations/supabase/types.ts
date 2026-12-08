@@ -16,17 +16,18 @@ export type Database = {
     Tables: {
       app_state: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           org_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           org_id: string
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           org_id?: string
           updated_at?: string
         }
@@ -48,8 +49,9 @@ export type Database = {
           id: string
           kind: string
           org_id: string
-          payload: Json
+          payload: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           applied?: boolean
           chat_id?: number | null
@@ -57,7 +59,7 @@ export type Database = {
           id?: string
           kind: string
           org_id: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Update: {
           applied?: boolean
@@ -66,7 +68,7 @@ export type Database = {
           id?: string
           kind?: string
           org_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -89,6 +91,7 @@ export type Database = {
           org_id: string
           session: string
         }
+        ComputedFields: never
         Insert: {
           absent_rolls?: number[]
           applied?: boolean
@@ -122,17 +125,18 @@ export type Database = {
       bot_sessions: {
         Row: {
           chat_id: number
-          state: Json
+          state: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           chat_id?: number
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -146,6 +150,7 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -174,17 +179,18 @@ export type Database = {
       }
       org_snapshots: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           org_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           org_id: string
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           org_id?: string
           updated_at?: string
         }
@@ -209,6 +215,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -242,6 +249,7 @@ export type Database = {
           student_name: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           created_at?: string
@@ -287,6 +295,7 @@ export type Database = {
           submitted_by: string
           utr: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -330,6 +339,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -348,6 +358,7 @@ export type Database = {
           id: string
           org_id: string
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           created_at?: string
@@ -383,6 +394,7 @@ export type Database = {
           trial_ends_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
@@ -423,6 +435,7 @@ export type Database = {
           update_id: number | null
           update_type: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_id?: number | null
           created_at?: string
@@ -455,6 +468,7 @@ export type Database = {
           role: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -497,6 +511,7 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           created_at?: string
@@ -530,6 +545,7 @@ export type Database = {
           created_at: string
           update_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           update_id: number
@@ -546,7 +562,7 @@ export type Database = {
     }
     Functions: {
       current_org_id: { Args: { _user_id: string }; Returns: string }
-      gen_link_code: { Args: never; Returns: string }
+      gen_link_code: { Args: Record<PropertyKey, never>; Returns: string }
       has_org_role: {
         Args: {
           _org_id: string
