@@ -25,13 +25,13 @@
         'vss_default_subjects', 'vss_holidays', 'vss_special_lists_seeded_v1'
     ];
     var SCRIPTS = [
-        'index.js?v=29', 'enhance.js?v=28', 'ai-chat.js?v=22', 'ai-actions.js?v=3', 'security.js?v=1',
-        'records.js?v=1', 'manage.js?v=6',
+        'index.js?v=29', 'enhance.js?v=29', 'ai-chat.js?v=22', 'ai-actions.js?v=3', 'security.js?v=1',
+        'records.js?v=2', 'manage.js?v=6',
         'manage2.js?v=5', 'manage3.js?v=2', 'pwa.js?v=1',
         'state-seed.js?v=2', 'students-data.js?v=2', 'students-seed.js?v=2', 'reset-demo-updates.js?v=2',
         'weekly-marks-data.js?v=3', 'weekly-marks.js?v=7', 'workspace-redesign.js?v=2',
         'star-blacklist.js?v=10', 'menu-bot.js?v=22', 'school-status.js?v=6', 'backup.js?v=6',
-        'ux-upgrade.js?v=6'
+        'ux-upgrade.js?v=7', 'session-gate.js?v=1'
     ];
 
 
@@ -281,39 +281,56 @@
             }
             return rawAdd(type, fn, opts);
         };
-        var i = 0;
-        (function next() {
-            if (i >= SCRIPTS.length) {
-                booted = true;
-                if (localStorage.getItem('vss_demo_updates_pending_sync') === '1') {
-                    localStorage.removeItem('vss_demo_updates_pending_sync');
-                    save();
-                }
-                try {
-                    if (typeof window.vssReloadFromStorage === 'function') {
-                        window.vssReloadFromStorage();
-                    } else {
-                        var raw = localStorage.getItem('vss_students');
-                        if (raw) {
-                            var list = JSON.parse(raw);
-                            if (Array.isArray(list) && list.length > 0) {
-                                if (typeof studentsDatabase !== 'undefined') studentsDatabase = list;
-                                if (typeof window.studentsDatabase !== 'undefined') window.studentsDatabase = list;
-                                if (typeof renderStudentTable === 'function') renderStudentTable();
-                                if (typeof renderDashboardMetrics === 'function') renderDashboardMetrics();
-                            }
+
+        function finish() {
+            booted = true;
+            if (localStorage.getItem('vss_demo_updates_pending_sync') === '1') {
+                localStorage.removeItem('vss_demo_updates_pending_sync');
+                save();
+            }
+            try {
+                if (typeof window.vssReloadFromStorage === 'function') {
+                    window.vssReloadFromStorage();
+                } else {
+                    var raw = localStorage.getItem('vss_students');
+                    if (raw) {
+                        var list = JSON.parse(raw);
+                        if (Array.isArray(list) && list.length > 0) {
+                            if (typeof studentsDatabase !== 'undefined') studentsDatabase = list;
+                            if (typeof window.studentsDatabase !== 'undefined') window.studentsDatabase = list;
+                            if (typeof renderStudentTable === 'function') renderStudentTable();
+                            if (typeof renderDashboardMetrics === 'function') renderDashboardMetrics();
                         }
                     }
-                } catch (_) { }
-                setInterval(refresh, 15000);
-                return;
-            }
+                }
+            } catch (_) { }
+            setInterval(refresh, 15000);
+        }
+
+        /* Existing cloud/local records make the 1.2 MB first-run seed files unnecessary. */
+        var hasStudents = listLen(localStorage.getItem('vss_students')) > 0;
+        var sources = SCRIPTS.filter(function (src) {
+            return !hasStudents || !/^(state-seed|students-data|students-seed)\.js/.test(src);
+        });
+        var remaining = sources.length;
+        if (!remaining) { finish(); return; }
+
+        /* Download in parallel; async=false preserves the original execution order. */
+        sources.forEach(function (src) {
             var s = document.createElement('script');
-            s.src = SCRIPTS[i++];
-            s.onload = next;
-            s.onerror = next;
+            var settled = false;
+            s.src = src;
+            s.async = false;
+            function done() {
+                if (settled) return;
+                settled = true;
+                remaining--;
+                if (!remaining) finish();
+            }
+            s.onload = done;
+            s.onerror = done;
             document.body.appendChild(s);
-        })();
+        });
     }
 
 

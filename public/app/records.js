@@ -74,7 +74,6 @@
         if (changed) {
             save();
             if (typeof renderStudentTable === 'function') renderStudentTable();
-            toast(EN() ? `${changed} student photos added` : `${changed} विद्यार्थ्यांचे फोटो जोडले`);
         }
     }
 

@@ -1,7 +1,7 @@
 /* =========================================================
    PWA Service Worker - Gurukulam App Shell & Offline Cache
    ========================================================= */
-const CACHE_NAME = 'gurukulam-pwa-v11';
+const CACHE_NAME = 'gurukulam-pwa-v12';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const ASSETS_TO_CACHE = [
   './enhance.css?v=17',
   './ai-chat.css?v=18',
   './manage.css?v=3',
-  './cloud.js?v=51',
+  './cloud.js?v=55',
   './ux-upgrade.css?v=2',
   './logo.png',
   './favicon.png',

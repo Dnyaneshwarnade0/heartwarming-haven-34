@@ -28,13 +28,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
       #vss-cloud-status { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      html:not(.vss-authenticated) #app-container,
+      html:not(.vss-authenticated) #mobile-bottom-nav,
+      html:not(.vss-authenticated) #ai-chat-fab { display: none !important; }
     </style>
     <script>
       // Clean up any stale service worker caches & register fresh updates
       if ('caches' in window) {
         caches.keys().then(function(names) {
           names.forEach(function(name) {
-            if (name !== 'gurukulam-pwa-v11') caches.delete(name);
+            if (name !== 'gurukulam-pwa-v12') caches.delete(name);
           });
         });
       }
@@ -1461,9 +1464,7 @@
     <!-- Toast system container -->
     <div id="toast-container" class="toast-wrapper"></div>
 
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- cloud.js आधी क्लाऊडवरून डेटा आणतो, मग बाकीचे स्क्रिप्ट लोड करतो -->
-  <script src="cloud.js?v=54"></script>
+    <!-- Scripts: cloud.js coordinates startup; Excel loads only when its tools are used. -->
+    <script src="cloud.js?v=55"></script>
   </body>
 </html>

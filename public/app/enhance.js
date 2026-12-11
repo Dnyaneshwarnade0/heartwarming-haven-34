@@ -715,6 +715,25 @@ ${d.note ? `<tr><td>${L('note')}</td><td>${esc(d.note)}</td></tr>` : ''}
 
     /* ---------- 7b. Excel import / export ---------- */
     const XL_HEADERS_MR = ['अ. क्र.', 'विद्यार्थ्याचे नाव', 'वर्ग', 'फोन नंबर', 'पालकांचे नाव', 'पत्ता', 'जमा फी', 'बाकी फी', 'एकूण फी'];
+    let excelPromise = null;
+
+    /* The Excel library is large, so fetch it only when somebody uses these tools. */
+    function ensureExcel() {
+        if (typeof XLSX !== 'undefined') return Promise.resolve();
+        if (excelPromise) return excelPromise;
+        excelPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+            script.async = true;
+            script.onload = () => typeof XLSX === 'undefined' ? reject(new Error('Excel unavailable')) : resolve();
+            script.onerror = () => reject(new Error('Excel download failed'));
+            document.head.appendChild(script);
+        }).catch((err) => {
+            excelPromise = null;
+            throw err;
+        });
+        return excelPromise;
+    }
 
     function saveStudents() {
         localStorage.setItem('vss_students', JSON.stringify(studentsDatabase));
@@ -722,9 +741,11 @@ ${d.note ? `<tr><td>${L('note')}</td><td>${esc(d.note)}</td></tr>` : ''}
         if (typeof renderDashboard === 'function') { try { renderDashboard(); } catch (_) {} }
     }
 
-    function exportExcel() {
-        if (typeof XLSX === 'undefined') {
-            createToast(currentLanguage === 'en' ? 'Excel library not loaded.' : 'एक्सेल लायब्ररी लोड झाली नाही.', 'danger');
+    async function exportExcel() {
+        try {
+            await ensureExcel();
+        } catch (_) {
+            createToast(currentLanguage === 'en' ? 'Excel could not be loaded. Check your connection and try again.' : 'एक्सेल लोड झाले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.', 'danger');
             return;
         }
         const rows = (studentsDatabase || []).map((s, i) => ({
@@ -802,7 +823,13 @@ ${d.note ? `<tr><td>${L('note')}</td><td>${esc(d.note)}</td></tr>` : ''}
             : `आयात पूर्ण: ${added} नवीन, ${updated} अद्ययावत.`, 'success');
     }
 
-    function handleExcelFile(file, mode) {
+    async function handleExcelFile(file, mode) {
+        try {
+            await ensureExcel();
+        } catch (_) {
+            createToast(currentLanguage === 'en' ? 'Excel could not be loaded. Check your connection and try again.' : 'एक्सेल लोड झाले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.', 'danger');
+            return;
+        }
         const reader = new FileReader();
         reader.onload = (ev) => {
             try {

@@ -28,7 +28,7 @@
     let refreshQueued = false;
 
     function canOpen(target, user, accounts) {
-        if (!user) return target === 'panel-dashboard';
+        if (!user) return false;
         const account = (accounts || {})[user.username] || {};
         if (user.role === 'admin' || account.role === 'admin') return true;
         const need = ACCESS[target];
@@ -86,6 +86,10 @@
         if (typeof original !== 'function' || original.__uxGuard) return;
         const guarded = function (target) {
             if (allowed(target)) return original.apply(this, arguments);
+            if (!activeUser()) {
+                if (typeof window.showLoginScreen === 'function') window.showLoginScreen();
+                return;
+            }
             denied();
             return original.call(this, 'panel-dashboard');
         };
@@ -302,6 +306,16 @@
         installAccessGuard();
         document.getElementById('login-form')?.addEventListener('submit', () => setTimeout(refreshPermissions, 200));
         get('btn-logout')?.addEventListener('click', () => setTimeout(refreshPermissions, 0));
+        if (typeof window.launchApp === 'function' && !window.launchApp.__uxRefresh) {
+            const launch = window.launchApp;
+            const wrappedLaunch = function () {
+                const result = launch.apply(this, arguments);
+                refreshPermissions();
+                return result;
+            };
+            wrappedLaunch.__uxRefresh = true;
+            window.launchApp = wrappedLaunch;
+        }
         if (typeof window.vssLoginAs === 'function' && !window.vssLoginAs.__uxRefresh) {
             const login = window.vssLoginAs;
             const wrapped = function () { const result = login.apply(this, arguments); refreshPermissions(); return result; };
@@ -329,6 +343,6 @@
 
     window.vssUxRefresh = relabel;
     window.vssUxCanOpen = canOpen;
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 1600));
-    else setTimeout(boot, 1600);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0));
+    else setTimeout(boot, 0);
 })();
