@@ -59,7 +59,7 @@ const translations = {
         'opt-all-classes': 'All Classes',
         'opt-all-sections': 'All Sections',
         'btn-add-new': 'Add Student',
-        'th-photo': 'Photo / Roll',
+        'th-photo': 'Roll No',
         'th-name': 'Full Name',
         'th-roll': 'Roll No',
         'th-class': 'Class',
@@ -263,7 +263,7 @@ const translations = {
         'opt-all-classes': 'सर्व इयत्ता',
         'opt-all-sections': 'सर्व तुकड्या',
         'btn-add-new': 'नवीन विद्यार्थी जोडा',
-        'th-photo': 'फोटो / रोल नं.',
+        'th-photo': 'हजेरी क्र.',
         'th-name': 'पूर्ण नाव',
         'th-roll': 'हजेरी क्रमांक',
         'th-class': 'इयत्ता',
@@ -7206,13 +7206,8 @@ function renderStudentTable() {
         : { roll: 'Roll No', cls: 'Class', phone: 'Phone', parent: 'Parent', due: 'Fees Due', paid: 'Fees Paid', view: 'View Details' };
 
     filtered.forEach(stud => {
-        // Student Photo only (no initials placeholder)
         const studentNameStr = getStudentName(stud);
-
-        const avatarHTML = stud.photo ?
-            `<img src="${escapeHTML(String(stud.photo))}" alt="${escapeHTML(studentNameStr)}">` :
-            `<i class="fa-regular fa-user"></i>`;
-
+        const avatarHTML = `<i class="fa-regular fa-user"></i>`;
 
         const classStr = (stud.standard || stud.section)
             ? escapeHTML(`${stud.standard || ''}${stud.section ? '-' + stud.section : ''}`)
@@ -7318,7 +7313,6 @@ function setupStudentDirectoryListeners() {
     studForm.addEventListener('submit', (e) => {
         e.preventDefault();
         
-        const photoFile = document.getElementById('stud-photo-upload').files[0];
         
         const phoneInput = document.getElementById('stud-phone').value.trim();
         if (phoneInput && !/^[0-9]{10}$/.test(phoneInput)) {
@@ -7326,7 +7320,7 @@ function setupStudentDirectoryListeners() {
             return;
         }
 
-        const saveStudent = (photoBase64 = null) => {
+        const saveStudent = () => {
             const feesVal = parseInt(document.getElementById('stud-fees-total')?.value, 10);
             const newStud = {
                 id: `stud-${Date.now()}`,
@@ -7334,7 +7328,6 @@ function setupStudentDirectoryListeners() {
                     en: document.getElementById('stud-fullname').value.trim(),
                     mr: document.getElementById('stud-fullname').value.trim()
                 },
-                photo: photoBase64,
                 rollNo: parseInt(document.getElementById('stud-roll').value, 10),
                 standard: document.getElementById('stud-class').value,
                 section: document.getElementById('stud-section').value,
@@ -7382,15 +7375,7 @@ function setupStudentDirectoryListeners() {
             renderDashboardMetrics();
         };
 
-        if (photoFile) {
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                saveStudent(evt.target.result);
-            };
-            reader.readAsDataURL(photoFile);
-        } else {
-            saveStudent(null);
-        }
+        saveStudent();
     });
 }
 
@@ -7501,13 +7486,7 @@ window.renderStudentProfile = function(studentId) {
 
     const studentNameStr = getStudentName(selectedStudent);
     
-    // Student Photo only (no initials placeholder)
-    if (selectedStudent.photo) {
-        document.getElementById('prof-avatar').innerHTML = `<img src="${selectedStudent.photo}" alt="${studentNameStr}">`;
-    } else {
-        document.getElementById('prof-avatar').innerHTML = `<i class="fa-regular fa-user"></i>`;
-    }
-
+    document.getElementById('prof-avatar').innerHTML = `<i class="fa-regular fa-user"></i>`;
 
     // Header Bio Details
     document.getElementById('prof-name').textContent = studentNameStr;

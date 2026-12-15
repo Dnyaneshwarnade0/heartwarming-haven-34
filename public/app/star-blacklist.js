@@ -460,15 +460,13 @@
             <div class="sb-card">
                 <h3 style="margin:0 0 12px;font-size:16px">${T('आतापर्यंतचे आदर्श विद्यार्थी', 'Past winners')}</h3>
                 ${saved.length ? `<table class="sb-table"><thead><tr>
-                    <th>${T('दिनांक', 'Date')}</th><th>${T('हजेरी क्र.', 'Roll')}</th><th>${T('फोटो', 'Photo')}</th><th>${T('विद्यार्थी', 'Student')}</th><th>${T('वेळा', 'Times')}</th><th>${T('वर्ग', 'Class')}</th><th>${T('कारण / पुरस्कार', 'Reason / Award')}</th><th>${T('स्थिती', 'Status')}</th><th></th>
+                    <th>${T('दिनांक', 'Date')}</th><th>${T('हजेरी क्र.', 'Roll')}</th><th>${T('विद्यार्थी', 'Student')}</th><th>${T('वेळा', 'Times')}</th><th>${T('वर्ग', 'Class')}</th><th>${T('कारण / पुरस्कार', 'Reason / Award')}</th><th>${T('स्थिती', 'Status')}</th><th></th>
                 </tr></thead><tbody>
                 ${saved.slice().reverse().map((a) => {
                     const student = students().find((s) => String(s.id) === String(a.id)) || {};
-                    const photo = student.photo ? `<img class="sb-photo" src="${esc(student.photo)}" alt="">` : '<span class="sb-photo sb-photo-empty"><i class="fa-solid fa-user"></i></span>';
                     return `<tr>
                     <td data-label="${T('दिनांक', 'Date')}"><b>${esc(awardDate(a))}</b><small>${esc(formatAwardWeek(a.week))}</small></td>
                     <td data-label="${T('हजेरी क्र.', 'Roll')}">${esc(a.rollNo || '—')}</td>
-                    <td data-label="${T('फोटो', 'Photo')}">${photo}</td>
                     <td class="sb-identity" data-label="${T('विद्यार्थी', 'Student')}"><span class="sb-chip gold"><i class="fa-solid fa-star"></i> ${esc(a.name)}</span></td>
                     <td class="sb-count" data-label="${T('वेळा', 'Times')}"><span class="sb-chip gold" data-award-count>${awardCount(a.id)}×</span></td>
                     <td data-label="${T('वर्ग', 'Class')}">${esc(student.standard || '—')}</td>

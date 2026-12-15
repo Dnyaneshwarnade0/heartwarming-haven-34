@@ -25,12 +25,12 @@
         'vss_default_subjects', 'vss_holidays', 'vss_special_lists_seeded_v1'
     ];
     var SCRIPTS = [
-        'index.js?v=29', 'enhance.js?v=29', 'ai-chat.js?v=22', 'ai-actions.js?v=3', 'security.js?v=1',
-        'records.js?v=2', 'manage.js?v=6',
-        'manage2.js?v=5', 'manage3.js?v=2', 'pwa.js?v=1',
+        'index.js?v=30', 'enhance.js?v=29', 'ai-chat.js?v=22', 'ai-actions.js?v=3', 'security.js?v=1',
+        'records.js?v=3', 'manage.js?v=6',
+        'manage2.js?v=6', 'manage3.js?v=2', 'pwa.js?v=1',
         'state-seed.js?v=2', 'students-data.js?v=2', 'students-seed.js?v=2', 'reset-demo-updates.js?v=2',
         'weekly-marks-data.js?v=3', 'weekly-marks.js?v=7', 'workspace-redesign.js?v=2',
-        'star-blacklist.js?v=10', 'menu-bot.js?v=22', 'school-status.js?v=6', 'backup.js?v=6',
+        'star-blacklist.js?v=11', 'menu-bot.js?v=22', 'school-status.js?v=6', 'backup.js?v=6',
         'ux-upgrade.js?v=7', 'session-gate.js?v=1'
     ];
 

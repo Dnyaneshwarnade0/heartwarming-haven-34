@@ -270,46 +270,6 @@
     }
 
     /* =========================================================
-       4. प्रोफाइल फोटो बदला
-       ========================================================= */
-    function wirePhotoEdit() {
-        const av = document.getElementById('prof-avatar');
-        if (!av || av.dataset.m2) return;
-        av.dataset.m2 = '1';
-        av.style.position = 'relative';
-        av.style.cursor = 'pointer';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'vss-photo-edit';
-        btn.title = T('फोटो बदला', 'Change photo');
-        btn.innerHTML = '<i class="fa-solid fa-camera"></i>';
-        av.appendChild(btn);
-
-        const file = document.createElement('input');
-        file.type = 'file';
-        file.accept = 'image/*';
-        file.style.display = 'none';
-        document.body.appendChild(file);
-
-        btn.onclick = (e) => { e.stopPropagation(); file.click(); };
-        file.onchange = () => {
-            const f = file.files && file.files[0];
-            const s = stu();
-            if (!f || !s) return;
-            const r = new FileReader();
-            r.onload = () => {
-                s.photo = r.result;
-                save();
-                toast(T('फोटो बदलला', 'Photo updated'));
-                try { if (typeof renderStudentProfile === 'function') renderStudentProfile(); } catch (_) { }
-                try { if (typeof renderStudentTable === 'function') renderStudentTable(); } catch (_) { }
-            };
-            r.readAsDataURL(f);
-            file.value = '';
-        };
-    }
-
-    /* =========================================================
        5. हजेरी पुन्हा घेताना इशारा
        ========================================================= */
     function attendanceGuard() {
@@ -496,7 +456,7 @@
         const orig = window.renderStudentProfile;
         const wrapped = function () {
             const r = orig.apply(this, arguments);
-            setTimeout(() => { wirePhotoEdit(); renderSubjects(); }, 120);
+            setTimeout(() => { renderSubjects(); }, 120);
             return r;
         };
         wrapped.__m2 = 1;

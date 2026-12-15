@@ -1,7 +1,5 @@
 /* =========================================================
-   RECORDS + PHOTOS LAYER (loads after exam.js)
-   - Auto-attach student photos (CDN) by fuzzy Marathi name match
-   - Manual photo change / remove from the profile avatar
+   RECORDS LAYER (loads after exam.js)
    - Edit + delete buttons on fee ledger rows and complaint logs
    ========================================================= */
 (function () {
@@ -14,122 +12,6 @@
     const toast = (m, t) => (typeof createToast === 'function' ? createToast(m, t || 'success') : console.log(m));
     const save = () => { try { if (typeof saveDatabase === 'function') saveDatabase(); else localStorage.setItem('vss_students', JSON.stringify(students())); } catch (_) { } };
     const ask = (msg, ok) => { if (typeof window.vssConfirm === 'function') window.vssConfirm(msg, ok); else if (confirm(msg)) ok(); };
-
-    /* ---------------- 1. photo matching ---------------- */
-    const norm = (s) => String(s || '')
-        .replace(/महाराज/g, ' ')
-        .replace(/[ंँ़्]/g, '')
-        .replace(/ी/g, 'ि').replace(/ू/g, 'ु').replace(/ौ/g, 'ो').replace(/ै/g, 'े')
-        .replace(/ऱ/g, 'र').replace(/ळ/g, 'ल').replace(/[शष]/g, 'स').replace(/ण/g, 'न').replace(/ब/g, 'व')
-        .replace(/\s+/g, ' ').trim();
-
-    function ratio(a, b) {
-        a = norm(a); b = norm(b);
-        if (!a || !b) return 0;
-        if (a === b) return 1;
-        const bg = (x) => { const o = new Map(); for (let i = 0; i < x.length - 1; i++) { const g = x.slice(i, i + 2); o.set(g, (o.get(g) || 0) + 1); } return o; };
-        const A = bg(a), B = bg(b);
-        let inter = 0, tot = 0;
-        A.forEach((v, k) => { inter += Math.min(v, B.get(k) || 0); tot += v; });
-        B.forEach((v) => { tot += v; });
-        return tot ? (2 * inter) / tot : 0;
-    }
-
-    async function attachPhotos() {
-        let list;
-        try {
-            const r = await fetch('photos.json', { cache: 'force-cache' });
-            list = await r.json();
-        } catch (_) { return; }
-        if (!Array.isArray(list) || !list.length) return;
-        window.vssPhotoBank = list;
-
-        // drop stale CDN photos that are no longer in the photo bank
-        const valid = new Set(list.map((p) => p.url));
-        let cleaned = 0;
-        students().forEach((s) => {
-            if (s.photo && /^\/__l5e\//.test(s.photo) && !valid.has(s.photo)) { delete s.photo; cleaned++; }
-        });
-        if (cleaned) save();
-
-        const pool = students().filter((s) => !s.photo);
-        if (!pool.length) return;
-        const taken = new Set(students().map((s) => s.photo).filter(Boolean));
-        let changed = 0;
-
-        list.forEach((p) => {
-            if (taken.has(p.url)) return;
-            let best = null, bs = 0;
-            pool.forEach((s) => {
-                if (s.photo) return;
-                const pa = String(p.name).split(/\s+/), sa = String(nameOf(s)).split(/\s+/);
-                if (ratio(pa[0], sa[0]) < 0.6) return;
-                if (ratio(pa[pa.length - 1], sa[sa.length - 1]) < 0.6) return;
-                const sc = ratio(p.name, nameOf(s));
-                if (sc > bs) { bs = sc; best = s; }
-            });
-            if (best && bs >= 0.7) { best.photo = p.url; taken.add(p.url); changed++; }
-        });
-
-        if (changed) {
-            save();
-            if (typeof renderStudentTable === 'function') renderStudentTable();
-        }
-    }
-
-    /* ---------------- 2. profile avatar: change / remove ---------------- */
-    function photoControls() {
-        const av = document.getElementById('prof-avatar');
-        if (!av || !window.selectedStudent) return;
-        const holder = av.parentElement;
-        if (!holder) return;
-        let bar = document.getElementById('vss-photo-bar');
-        if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'vss-photo-bar';
-            bar.className = 'vss-photo-bar';
-            holder.insertBefore(bar, av.nextSibling);
-        }
-        const en = EN();
-        bar.innerHTML = `
-            <button type="button" class="vss-mini-btn" id="vss-photo-set"><i class="fa-solid fa-camera"></i> ${selectedStudent.photo ? (en ? 'Change photo' : 'फोटो बदला') : (en ? 'Add photo' : 'फोटो जोडा')}</button>
-            ${selectedStudent.photo ? `<button type="button" class="vss-mini-btn danger" id="vss-photo-del"><i class="fa-solid fa-trash"></i> ${en ? 'Remove' : 'काढा'}</button>` : ''}`;
-
-        document.getElementById('vss-photo-set').onclick = () => {
-            const inp = document.createElement('input');
-            inp.type = 'file'; inp.accept = 'image/*';
-            inp.onchange = () => {
-                const f = inp.files && inp.files[0];
-                if (!f) return;
-                const fr = new FileReader();
-                fr.onload = () => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const max = 400, sc = Math.min(1, max / Math.max(img.width, img.height));
-                        const c = document.createElement('canvas');
-                        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                        selectedStudent.photo = c.toDataURL('image/jpeg', 0.75);
-                        save();
-                        if (typeof renderStudentProfile === 'function') renderStudentProfile();
-                        else av.innerHTML = `<img src="${selectedStudent.photo}" alt="">`;
-                        setTimeout(photoControls, 60);
-                        toast(EN() ? 'Photo updated' : 'फोटो अद्ययावत झाला');
-                    };
-                    img.src = fr.result;
-                };
-                fr.readAsDataURL(f);
-            };
-            inp.click();
-        };
-        const del = document.getElementById('vss-photo-del');
-        if (del) del.onclick = () => ask(EN() ? 'Remove this photo?' : 'हा फोटो काढायचा का?', () => {
-            delete selectedStudent.photo;
-            save();
-            av.innerHTML = '<i class="fa-regular fa-user"></i>';
-            setTimeout(photoControls, 60);
-        });
-    }
 
     /* ---------------- 3. fee ledger: edit + delete ---------------- */
     window.vssDeletePayment = function (idx) {
@@ -228,9 +110,6 @@
         try {
             patchFees();
             patchIncidents();
-            attachPhotos();
-            document.addEventListener('click', () => setTimeout(photoControls, 350), true);
-            setTimeout(photoControls, 800);
         } catch (e) { console.error('records boot', e); }
     }
 

@@ -12,22 +12,24 @@ afterEach(() => {
 });
 
 describe('Automatic student photos', () => {
-  it('attaches a matching photo without showing a startup notification', async () => {
+  it('does not fetch or attach student photos or save records on startup', async () => {
     vi.useFakeTimers();
     const student = { id: 'stud-1', name: { mr: 'वेदांत गव्हाणे', en: 'Vedant Gavhane' } };
     const toast = vi.fn();
     vi.stubGlobal('studentsDatabase', [student]);
     vi.stubGlobal('getStudentName', (record: typeof student) => record.name.mr);
     vi.stubGlobal('createToast', toast);
-    vi.stubGlobal('saveDatabase', vi.fn());
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      json: async () => [{ name: 'वेदांत गव्हाणे', url: '/photos/vedant.jpg' }],
-    }));
+    const save = vi.fn();
+    const fetchPhotos = vi.fn();
+    vi.stubGlobal('saveDatabase', save);
+    vi.stubGlobal('fetch', fetchPhotos);
 
     window.eval(source);
     await vi.advanceTimersByTimeAsync(900);
 
-    expect(student).toHaveProperty('photo', '/photos/vedant.jpg');
+    expect(student).not.toHaveProperty('photo');
+    expect(fetchPhotos).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
     expect(toast).not.toHaveBeenCalled();
   });
 });
