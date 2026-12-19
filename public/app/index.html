@@ -37,19 +37,22 @@
       html:not(.vss-authenticated) #ai-chat-fab { display: none !important; }
     </style>
     <script>
-      // Clean up any stale service worker caches & register fresh updates
-      if ('caches' in window) {
-        caches.keys().then(function(names) {
-          names.forEach(function(name) {
-            if (name !== 'gurukulam-pwa-v13') caches.delete(name);
-          });
-        });
+       // Do not render inside an iframe (defense in depth when response headers are unavailable).
+       if (window.top !== window.self) {
+         document.documentElement.style.display = "none";
       }
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(regs) {
-          regs.forEach(function(reg) { reg.update(); });
-        });
-      }
+       if ('caches' in window) {
+         caches.keys().then(function(names) {
+           names.forEach(function(name) {
+             if (name !== 'gurukulam-pwa-v13') caches.delete(name);
+           });
+         });
+       }
+       if ('serviceWorker' in navigator) {
+         navigator.serviceWorker.getRegistrations().then(function(regs) {
+           regs.forEach(function(reg) { reg.update(); });
+         });
+       }
     </script>
     <!-- Stylesheet -->
     <link rel="stylesheet" href="index.css?v=15" />
