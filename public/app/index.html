@@ -2,8 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <meta name="description" content="शांतिब्रह्म गुरुकुलम् - वारकरी शिक्षण संस्था विद्यार्थी व्यवस्थापन प्रणाली" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>शांतिब्रह्म गुरुकुलम् - VSS Portal</title>
 
     <!-- PWA Settings & Icons -->
@@ -57,8 +61,8 @@
     <link rel="stylesheet" href="workspace-redesign.css?v=4" />
     <link rel="stylesheet" href="star-blacklist.css?v=5" />
     <link rel="stylesheet" href="ux-upgrade.css?v=3" />
-  <link rel="stylesheet" href="menu-bot.css?v=2">
-  <link rel="stylesheet" href="backup.css?v=1">
+    <link rel="stylesheet" href="menu-bot.css?v=2" />
+    <link rel="stylesheet" href="backup.css?v=1" />
   </head>
   <body>
     <!-- ======================================================== -->
@@ -85,7 +89,15 @@
             <label for="username" data-key="lbl-username">Username</label>
             <div class="input-wrapper">
               <i class="fa-regular fa-user"></i>
-              <input type="text" id="username" placeholder="Enter username" autocomplete="off" value="" autofocus required />
+              <input
+                type="text"
+                id="username"
+                placeholder="Enter username"
+                autocomplete="off"
+                value=""
+                autofocus
+                required
+              />
             </div>
           </div>
 
@@ -208,8 +220,13 @@
           <a href="#" class="menu-item" data-target="panel-students">
             <i class="fa-solid fa-user-graduate"></i> <span data-key="menu-students">Students Directory</span>
           </a>
-          <a href="#" class="menu-item" id="menu-fees"><i class="fa-solid fa-indian-rupee-sign"></i> <span data-ux-en="Fees" data-ux-mr="फी">Fees</span></a>
-          <a href="#" class="menu-item" id="menu-exam"><i class="fa-solid fa-file-pen"></i> <span data-ux-en="Examinations" data-ux-mr="परीक्षा">Examinations</span></a>
+          <a href="#" class="menu-item" id="menu-fees"
+            ><i class="fa-solid fa-indian-rupee-sign"></i> <span data-ux-en="Fees" data-ux-mr="फी">Fees</span></a
+          >
+          <a href="#" class="menu-item" id="menu-exam"
+            ><i class="fa-solid fa-file-pen"></i>
+            <span data-ux-en="Examinations" data-ux-mr="परीक्षा">Examinations</span></a
+          >
           <a href="#" class="menu-item" data-target="panel-bot">
             <i class="fa-solid fa-robot"></i> <span data-key="menu-bot">AI Bot</span>
           </a>
@@ -219,7 +236,12 @@
           <a href="#" class="menu-item" id="menu-settings" data-target="panel-admin-profile">
             <i class="fa-solid fa-gear"></i> <span data-ux-en="Settings" data-ux-mr="सेटिंग्ज">Settings</span>
           </a>
-          <a href="#" class="menu-item" id="menu-pwa-install" onclick="window.vssInstallApp && window.vssInstallApp(); return false;">
+          <a
+            href="#"
+            class="menu-item"
+            id="menu-pwa-install"
+            onclick="window.vssInstallApp && window.vssInstallApp(); return false;"
+          >
             <i class="fa-solid fa-mobile-screen-button"></i> <span data-key="menu-pwa">Install App</span>
           </a>
         </nav>
@@ -289,7 +311,11 @@
                 <div class="stat-details">
                   <h3 id="stat-attendance-rate">0%</h3>
                   <p data-key="lbl-avg-attendance">Attendance Today</p>
-                  <span id="stat-attendance-sub" class="text-xs" style="display:block; font-size: 0.76rem; font-weight: 600; margin-top: 2px;"></span>
+                  <span
+                    id="stat-attendance-sub"
+                    class="text-xs"
+                    style="display:block; font-size: 0.76rem; font-weight: 600; margin-top: 2px;"
+                  ></span>
                 </div>
               </div>
 
@@ -316,12 +342,23 @@
             <section id="ux-dashboard-actions" class="content-card ux-actions-card" aria-label="Quick actions">
               <div class="ux-actions-heading">
                 <h3 data-ux-en="Quick actions" data-ux-mr="झटपट कामे">Quick actions</h3>
-                <p data-ux-en="Choose what you need to do today." data-ux-mr="आजचे काम निवडा.">Choose what you need to do today.</p>
+                <p data-ux-en="Choose what you need to do today." data-ux-mr="आजचे काम निवडा.">
+                  Choose what you need to do today.
+                </p>
               </div>
               <div class="ux-actions-grid">
-                <button type="button" id="ux-action-add-student" class="ux-action ux-action-primary"><i class="fa-solid fa-user-plus"></i><span data-ux-en="Add student" data-ux-mr="विद्यार्थी जोडा">Add student</span></button>
-                <button type="button" id="ux-action-attendance" class="ux-action"><i class="fa-solid fa-calendar-check"></i><span data-ux-en="Take attendance" data-ux-mr="हजेरी घ्या">Take attendance</span></button>
-                <button type="button" id="ux-action-fee" class="ux-action"><i class="fa-solid fa-indian-rupee-sign"></i><span data-ux-en="Record fee" data-ux-mr="फी नोंदवा">Record fee</span></button>
+                <button type="button" id="ux-action-add-student" class="ux-action ux-action-primary">
+                  <i class="fa-solid fa-user-plus"></i
+                  ><span data-ux-en="Add student" data-ux-mr="विद्यार्थी जोडा">Add student</span>
+                </button>
+                <button type="button" id="ux-action-attendance" class="ux-action">
+                  <i class="fa-solid fa-calendar-check"></i
+                  ><span data-ux-en="Take attendance" data-ux-mr="हजेरी घ्या">Take attendance</span>
+                </button>
+                <button type="button" id="ux-action-fee" class="ux-action">
+                  <i class="fa-solid fa-indian-rupee-sign"></i
+                  ><span data-ux-en="Record fee" data-ux-mr="फी नोंदवा">Record fee</span>
+                </button>
               </div>
             </section>
           </div>
@@ -352,7 +389,15 @@
               <div class="ux-directory-tools">
                 <span id="ux-student-results" role="status" aria-live="polite"></span>
               </div>
-              <div id="ux-fee-hint" class="ux-fee-hint d-none" role="status" data-ux-en="Select a student below, then open their Fees tab to record a payment." data-ux-mr="खाली विद्यार्थी निवडा; त्याच्या फी विभागात पेमेंट नोंदवा.">Select a student below, then open their Fees tab to record a payment.</div>
+              <div
+                id="ux-fee-hint"
+                class="ux-fee-hint d-none"
+                role="status"
+                data-ux-en="Select a student below, then open their Fees tab to record a payment."
+                data-ux-mr="खाली विद्यार्थी निवडा; त्याच्या फी विभागात पेमेंट नोंदवा."
+              >
+                Select a student below, then open their Fees tab to record a payment.
+              </div>
             </div>
 
             <!-- Students Directory Main Table Card -->
@@ -454,7 +499,8 @@
                     <i class="fa-solid fa-chart-line"></i> <span data-key="tab-progress">Progress Report</span>
                   </button>
                   <button class="profile-tab-btn" data-tab="tab-complaints">
-                    <i class="fa-solid fa-heart-pulse"></i> <span data-key="tab-complaints">आरोग्य माहिती / Health</span>
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <span data-key="tab-complaints">आरोग्य माहिती / Health</span>
                   </button>
                   <button class="profile-tab-btn" data-tab="tab-fees">
                     <i class="fa-solid fa-receipt"></i> <span data-key="tab-fees">Fees Report</span>
@@ -598,7 +644,14 @@
                       <!-- Weekly Marks Week 1 - 10 Progress Card -->
                       <div class="content-card mt-6" id="progress-weekly-marks-card">
                         <div class="card-header flex justify-between items-center">
-                          <h3><i class="fa-solid fa-chart-column"></i> <span data-mr="साप्ताहिक परीक्षा गुण (आठवडा १ ते १०)" data-en="Weekly Exam Marks (Week 1 - 10)">साप्ताहिक परीक्षा गुण (आठवडा १ ते १०)</span></h3>
+                          <h3>
+                            <i class="fa-solid fa-chart-column"></i>
+                            <span
+                              data-mr="साप्ताहिक परीक्षा गुण (आठवडा १ ते १०)"
+                              data-en="Weekly Exam Marks (Week 1 - 10)"
+                              >साप्ताहिक परीक्षा गुण (आठवडा १ ते १०)</span
+                            >
+                          </h3>
                           <span class="sb-chip gold" id="prof-weekly-marks-avg">सरासरी: —</span>
                         </div>
                         <div class="card-body">
@@ -703,7 +756,6 @@
                           </div>
                         </div>
                       </div>
-
                     </div>
                   </div>
 
@@ -809,7 +861,6 @@
               </div>
             </div>
           </div>
-
 
           <!-- ========================================== -->
           <!-- PANEL: ADMIN PROFILE EDIT -->
@@ -1055,7 +1106,12 @@
               <div class="bot-quick-chips" id="bot-quick-chips"></div>
 
               <form class="bot-input-form" id="bot-input-form">
-                <textarea id="bot-input-text" rows="1" placeholder="इथे प्रश्न विचारा किंवा माहिती मागा..." required></textarea>
+                <textarea
+                  id="bot-input-text"
+                  rows="1"
+                  placeholder="इथे प्रश्न विचारा किंवा माहिती मागा..."
+                  required
+                ></textarea>
                 <button type="submit" id="btn-bot-send" class="btn-bot-send">
                   <i class="fa-solid fa-paper-plane"></i>
                 </button>
@@ -1078,8 +1134,21 @@
         <form id="form-student-detail" class="admission-form">
           <div class="modal-body">
             <!-- Form inside modal -->
-            <p id="ux-required-help" class="ux-required-help" data-ux-en="Fields marked * are required." data-ux-mr="* चिन्ह असलेली माहिती आवश्यक आहे.">Fields marked * are required.</p>
-            <h4 class="ux-form-section" data-ux-en="Student and parent details" data-ux-mr="विद्यार्थी आणि पालकांची माहिती">Student and parent details</h4>
+            <p
+              id="ux-required-help"
+              class="ux-required-help"
+              data-ux-en="Fields marked * are required."
+              data-ux-mr="* चिन्ह असलेली माहिती आवश्यक आहे."
+            >
+              Fields marked * are required.
+            </p>
+            <h4
+              class="ux-form-section"
+              data-ux-en="Student and parent details"
+              data-ux-mr="विद्यार्थी आणि पालकांची माहिती"
+            >
+              Student and parent details
+            </h4>
             <div class="grid-two-columns">
               <div class="form-group">
                 <label for="stud-fullname" data-key="lbl-full-name">Full Name</label>
@@ -1123,7 +1192,13 @@
               </div>
             </div>
 
-            <h4 class="ux-form-section ux-form-section-secondary" data-ux-en="Health details" data-ux-mr="आरोग्य माहिती">Health details</h4>
+            <h4
+              class="ux-form-section ux-form-section-secondary"
+              data-ux-en="Health details"
+              data-ux-mr="आरोग्य माहिती"
+            >
+              Health details
+            </h4>
             <div class="grid-two-columns mt-4 border-t pt-4">
               <div class="form-group">
                 <label for="stud-blood" data-key="lbl-blood-group">Blood Group</label>
@@ -1142,11 +1217,24 @@
               </div>
               <div class="form-group">
                 <label for="stud-allergies" data-key="lbl-allergies">Allergies</label>
-                <input type="text" id="stud-allergies" class="form-control" placeholder="e.g. Dust, Peanuts (or None)" value="" />
+                <input
+                  type="text"
+                  id="stud-allergies"
+                  class="form-control"
+                  placeholder="e.g. Dust, Peanuts (or None)"
+                  value=""
+                />
               </div>
               <div class="form-group">
                 <label for="stud-fees-total" data-key="lbl-total-fees">Total Annual Fees (₹)</label>
-                <input type="number" id="stud-fees-total" class="form-control" placeholder="10000" value="10000" min="0" />
+                <input
+                  type="number"
+                  id="stud-fees-total"
+                  class="form-control"
+                  placeholder="10000"
+                  value="10000"
+                  min="0"
+                />
               </div>
             </div>
           </div>
